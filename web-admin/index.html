@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SuperPlay Admin — Painel de Clientes, Revendedores & XUI.one</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0A0B0F;
+      --surface: #12151E;
+      --surface-2: #191D29;
+      --surface-3: #222838;
+      --border: #2A3145;
+      --text: #F5F7FA;
+      --muted: #9BA3B8;
+      --yellow: #FFD600;
+      --yellow-hover: #FFE033;
+      --yellow-dim: rgba(255, 214, 0, 0.14);
+      --green: #22C55E;
+      --green-dim: rgba(34, 197, 94, 0.15);
+      --red: #EF4444;
+      --red-dim: rgba(239, 68, 68, 0.15);
+      --amber: #F59E0B;
+      --amber-dim: rgba(245, 158, 11, 0.15);
+      --blue: #38BDF8;
+      --blue-dim: rgba(56, 189, 248, 0.15);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top right, rgba(255, 214, 0, 0.08), transparent 40%), var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    h1, h2, h3, .brand { font-family: 'Outfit', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.16s ease;
+      text-decoration: none;
+    }
+    .btn:hover { border-color: var(--yellow); background: var(--surface-3); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--yellow);
+      color: #0A0B0F;
+      border-color: var(--yellow);
+      font-weight: 700;
+    }
+    .btn-primary:hover { background: var(--yellow-hover); border-color: var(--yellow-hover); }
+    .btn-danger { border-color: rgba(239,68,68,0.4); color: #FCA5A5; background: var(--red-dim); }
+    .btn-danger:hover { border-color: var(--red); background: rgba(239,68,68,0.28); }
+    .btn-sm { min-height: 34px; padding: 5px 11px; font-size: 0.8rem; border-radius: 8px; }
+
+    /* Auth Gate */
+    .auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .logo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--yellow-dim);
+      border: 1px solid rgba(255, 214, 0, 0.35);
+      color: var(--yellow);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+    .auth-card h1 { font-size: 1.85rem; margin-bottom: 10px; }
+    .auth-card p { color: var(--muted); font-size: 0.94rem; margin-bottom: 24px; }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+    .brand-block { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      background: var(--yellow);
+      color: #0A0B0F;
+      display: grid;
+      place-items: center;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+    .brand-title { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.02em; }
+    .brand-sub { font-size: 0.8rem; color: var(--muted); }
+    .user-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-value { font-family: 'Outfit', sans-serif; font-size: 1.8rem; font-weight: 800; margin-top: 4px; color: var(--yellow); }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); border-color: #3E4863; }
+    .tab-btn.active {
+      background: var(--yellow);
+      color: #0A0B0F;
+      border-color: var(--yellow);
+      font-weight: 700;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .toolbar-left { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; flex: 1; }
+    .input, select, textarea {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .input:focus, select:focus, textarea:focus { border-color: var(--yellow); }
+    .search-input { min-width: 240px; flex: 1; max-width: 380px; }
+
+    /* Cards & Lists */
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+    }
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .card-title { font-family: 'Outfit', sans-serif; font-size: 1.08rem; font-weight: 700; }
+    .card-meta { font-size: 0.82rem; color: var(--muted); }
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge-active { background: var(--green-dim); color: #86EFAC; }
+    .badge-trial { background: var(--blue-dim); color: #7DD3FC; }
+    .badge-expired { background: var(--amber-dim); color: #FCD34D; }
+    .badge-blocked, .badge-offline, .badge-suspended { background: var(--red-dim); color: #FCA5A5; }
+    .badge-pending { background: var(--yellow-dim); color: var(--yellow); }
+
+    .cred-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      margin-top: 8px;
+      word-break: break-all;
+    }
+
+    /* Empty & Alert */
+    .empty-state {
+      text-align: center;
+      padding: 46px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+    .alert {
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      border: 1px solid var(--border);
+    }
+    .alert-warn { background: var(--amber-dim); border-color: rgba(245,158,11,0.4); color: #FDE68A; }
+    .alert-info { background: var(--blue-dim); border-color: rgba(56,189,248,0.4); color: #BAE6FD; }
+    .alert-error { background: var(--red-dim); border-color: rgba(239,68,68,0.4); color: #FECACA; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 6, 10, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--surface-3);
+      border: 1px solid var(--yellow);
+      color: var(--text);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+      z-index: 100;
+      display: none;
+    }
+    .toast.show { display: block; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .grid-cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AUTH VIEW -->
+  <section id="auth-view" class="auth-screen">
+    <div class="auth-card">
+      <div class="logo-pill">SUPERPLAY ADMIN</div>
+      <h1>Painel Externo no Navegador</h1>
+      <p>Gerencie clientes, revendedores, servidores XUI.one, listas M3U e links de download do APK fora do aplicativo de streaming.</p>
+      <div id="auth-error" class="alert alert-error hidden"></div>
+      <button id="btn-google-login" class="btn btn-primary" style="width: 100%; min-height: 48px; font-size: 0.98rem;">
+        Entrar com Google
+      </button>
+      <p style="margin-top: 16px; margin-bottom: 0; font-size: 0.78rem;">
+        O app Android SuperPlay funciona separado apenas com Login e Senha para assistir TV, Filmes e Séries.
+      </p>
+    </div>
+  </section>
+
+  <!-- DASHBOARD VIEW -->
+  <main id="app-view" class="container hidden">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-icon">SP</div>
+        <div>
+          <div class="brand-title">SUPERPLAY <span style="color: var(--yellow);">ADMIN</span></div>
+          <div class="brand-sub">Gerenciamento Web — XUI.one &amp; Listas M3U</div>
+        </div>
+      </div>
+      <div class="user-actions">
+        <div class="user-chip">
+          <span class="dot"></span>
+          <span id="admin-email-label">admin</span>
+        </div>
+        <button id="btn-sign-out" class="btn btn-sm">Sair</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Clientes Ativos</div>
+        <div class="kpi-value" id="kpi-active-clients">0</div>
+        <div class="kpi-sub" id="kpi-total-clients">0 linhas cadastradas</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Revendedores</div>
+        <div class="kpi-value" id="kpi-resellers">0</div>
+        <div class="kpi-sub" id="kpi-credits">0 créditos somados</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Fontes XUI / M3U</div>
+        <div class="kpi-value" id="kpi-sources">0</div>
+        <div class="kpi-sub" id="kpi-active-source">Nenhum servidor padrão</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Catálogo Sincronizado</div>
+        <div class="kpi-value" id="kpi-catalog">0</div>
+        <div class="kpi-sub" id="kpi-catalog-detail">TV · Filmes · Séries</div>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="clients">Clientes (Linhas)</button>
+      <button class="tab-btn" data-tab="resellers">Revendedores</button>
+      <button class="tab-btn" data-tab="sources">Servidores XUI.one &amp; M3U</button>
+      <button class="tab-btn" data-tab="portal">Portal APK &amp; Dispositivos</button>
+    </nav>
+
+    <!-- TAB: CLIENTS -->
+    <section id="tab-clients">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input id="client-search" class="input search-input" type="search" placeholder="Buscar por usuário, nome, plano ou revendedor..." />
+          <select id="client-status-filter">
+            <option value="all">Todos os status</option>
+            <option value="active">Ativos</option>
+            <option value="trial">Teste</option>
+            <option value="blocked">Bloqueados</option>
+            <option value="expired">Expirados</option>
+          </select>
+        </div>
+        <button id="btn-new-client" class="btn btn-primary">+ Novo Cliente</button>
+      </div>
+      <div id="clients-list" class="grid-cards"></div>
+    </section>
+
+    <!-- TAB: RESELLERS -->
+    <section id="tab-resellers" class="hidden">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input id="reseller-search" class="input search-input" type="search" placeholder="Buscar revendedor por usuário ou nome..." />
+        </div>
+        <button id="btn-new-reseller" class="btn btn-primary">+ Novo Revendedor</button>
+      </div>
+      <div id="resellers-list" class="grid-cards"></div>
+    </section>
+
+    <!-- TAB: SOURCES -->
+    <section id="tab-sources" class="hidden">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="alert alert-info" style="margin: 0; padding: 8px 14px;">
+            Cadastre servidores <strong>XUI.one</strong> (com API Key administrativa opcional) ou links <strong>M3U/M3U8</strong>.
+          </div>
+        </div>
+        <button id="btn-new-source" class="btn btn-primary">+ Nova Fonte / XUI.one</button>
+      </div>
+      <div id="sources-list" class="grid-cards"></div>
+    </section>
+
+    <!-- TAB: PORTAL APK -->
+    <section id="tab-portal" class="hidden">
+      <div class="panel-card">
+        <h2 style="margin-bottom: 6px;">Portal de Download do APK &amp; Multi-Plataforma</h2>
+        <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 18px;">
+          Configure o link onde o arquivo <span class="mono">SuperPlay.apk</span> está hospedado no seu site para distribuir aos seus clientes de Celular, Android TV e Computador.
+        </p>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="portal-url-input">URL Pública de Download do APK (ex.: https://seusite.com/downloads/SuperPlay.apk)</label>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <input id="portal-url-input" class="input" style="flex: 1; min-width: 240px;" type="url" placeholder="https://seusite.com/SuperPlay.apk" />
+              <button id="btn-save-portal" class="btn btn-primary">Salvar Link do Portal</button>
+              <button id="btn-copy-portal" class="btn">Copiar Link</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-cards">
+        <div class="panel-card">
+          <div class="card-title" style="color: var(--yellow);">Celular Android (APK Direto)</div>
+          <p class="card-meta" style="margin-top: 8px;">
+            Envie o link do seu site com o APK gerado para o cliente baixar e instalar no Android. No app, ele entra apenas com <strong>Servidor + Usuário + Senha</strong> ou link M3U.
+          </p>
+        </div>
+        <div class="panel-card">
+          <div class="card-title" style="color: var(--yellow);">Android TV &amp; TV Box</div>
+          <p class="card-meta" style="margin-top: 8px;">
+            O SuperPlay já inclui suporte Leanback (<span class="mono">LEANBACK_LAUNCHER</span>), barra lateral em telas grandes e foco amarelo para controle remoto D-Pad.
+          </p>
+        </div>
+        <div class="panel-card">
+          <div class="card-title" style="color: var(--yellow);">Computador (Desktop / ChromeOS)</div>
+          <p class="card-meta" style="margin-top: 8px;">
+            Funciona em Chromebooks/Android Desktop e emuladores com atalhos de teclado (<span class="mono">Espaço</span>, <span class="mono">Setas</span>, <span class="mono">Esc</span>) e painel lateral adaptativo.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: CLIENT -->
+  <div id="modal-client" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-client-title">Novo Cliente</h2>
+        <button class="btn btn-sm" data-close="modal-client">Fechar</button>
+      </div>
+      <form id="form-client">
+        <input type="hidden" id="client-id" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Usuário *</label>
+            <input id="client-username" class="input" required minlength="2" maxlength="64" placeholder="cliente01" />
+          </div>
+          <div class="form-group">
+            <label>Senha *</label>
+            <div style="display: flex; gap: 6px;">
+              <input id="client-password" class="input" style="flex:1;" required minlength="2" maxlength="64" placeholder="123456" />
+              <button type="button" id="btn-gen-pass" class="btn btn-sm">Gerar</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Nome Completo *</label>
+            <input id="client-fullname" class="input" required minlength="1" maxlength="100" placeholder="João Silva" />
+          </div>
+          <div class="form-group">
+            <label>Contato (WhatsApp / Email)</label>
+            <input id="client-contact" class="input" maxlength="120" placeholder="(11) 99999-9999" />
+          </div>
+          <div class="form-group">
+            <label>Plano *</label>
+            <input id="client-plan" class="input" required maxlength="60" value="Mensal Full HD" />
+          </div>
+          <div class="form-group">
+            <label>Conexões Máx *</label>
+            <input id="client-connections" class="input" type="number" min="1" max="50" value="1" required />
+          </div>
+          <div class="form-group">
+            <label>Status *</label>
+            <select id="client-status">
+              <option value="active">Ativo</option>
+              <option value="trial">Teste</option>
+              <option value="blocked">Bloqueado</option>
+              <option value="expired">Expirado</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Dias de Validade</label>
+            <input id="client-days" class="input" type="number" min="1" max="3650" value="30" />
+          </div>
+          <div class="form-group">
+            <label>Revendedor</label>
+            <input id="client-reseller-name" class="input" list="resellers-datalist" maxlength="100" placeholder="Admin Direto" />
+            <datalist id="resellers-datalist"></datalist>
+          </div>
+          <div class="form-group">
+            <label>Servidor XUI.one URL</label>
+            <input id="client-server-url" class="input" maxlength="500" placeholder="http://servidor:8080" />
+          </div>
+          <div class="form-group full">
+            <label>Buquês / Grupos (IDs ou nomes)</label>
+            <input id="client-bouquets" class="input" maxlength="500" placeholder="TV Aberta, Esportes, Filmes 4K" />
+          </div>
+          <div class="form-group full">
+            <label>Observações</label>
+            <textarea id="client-notes" rows="2" maxlength="500" placeholder="Notas internas..."></textarea>
+          </div>
+          <div class="form-group full" id="xui-push-wrapper">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color: var(--yellow);">
+              <input type="checkbox" id="client-push-xui" />
+              Criar linha automaticamente no servidor XUI.one padrão (requer API Key + CORS liberado)
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close="modal-client">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Cliente</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RESELLER -->
+  <div id="modal-reseller" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-reseller-title">Novo Revendedor</h2>
+        <button class="btn btn-sm" data-close="modal-reseller">Fechar</button>
+      </div>
+      <form id="form-reseller">
+        <input type="hidden" id="reseller-id" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Usuário *</label>
+            <input id="reseller-username" class="input" required minlength="2" maxlength="64" placeholder="revenda_sp" />
+          </div>
+          <div class="form-group">
+            <label>Nome Completo *</label>
+            <input id="reseller-fullname" class="input" required minlength="1" maxlength="100" placeholder="Carlos Mendes" />
+          </div>
+          <div class="form-group">
+            <label>Contato</label>
+            <input id="reseller-contact" class="input" maxlength="120" placeholder="WhatsApp / Telegram" />
+          </div>
+          <div class="form-group">
+            <label>Créditos *</label>
+            <input id="reseller-credits" class="input" type="number" min="0" max="10000000" value="10" required />
+          </div>
+          <div class="form-group">
+            <label>Nível *</label>
+            <select id="reseller-tier">
+              <option value="subreseller">Sub-revendedor</option>
+              <option value="master">Master</option>
+              <option value="partner">Parceiro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Status *</label>
+            <select id="reseller-status">
+              <option value="active">Ativo</option>
+              <option value="suspended">Suspenso</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Observações</label>
+            <textarea id="reseller-notes" rows="2" maxlength="500"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close="modal-reseller">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Revendedor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SOURCE -->
+  <div id="modal-source" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-source-title">Nova Fonte XUI.one / M3U</h2>
+        <button class="btn btn-sm" data-close="modal-source">Fechar</button>
+      </div>
+      <form id="form-source">
+        <input type="hidden" id="source-id" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Nome da Fonte *</label>
+            <input id="source-name" class="input" required maxlength="80" placeholder="Servidor Principal BR" />
+          </div>
+          <div class="form-group">
+            <label>Tipo *</label>
+            <select id="source-type">
+              <option value="xui_one">XUI.one / Xtream</option>
+              <option value="m3u_url">Lista M3U (URL)</option>
+              <option value="m3u_text">Lista M3U (Manual)</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>URL do Servidor XUI.one</label>
+            <input id="source-server-url" class="input" maxlength="500" placeholder="http://painel.seudominio.com:8080" />
+          </div>
+          <div class="form-group">
+            <label>Usuário Player (para contagem)</label>
+            <input id="source-username" class="input" maxlength="120" />
+          </div>
+          <div class="form-group">
+            <label>Senha Player</label>
+            <input id="source-password" class="input" maxlength="120" />
+          </div>
+          <div class="form-group full">
+            <label>Admin API Key do XUI.one (opcional — para importar linhas/revendas)</label>
+            <input id="source-apikey" class="input" maxlength="256" placeholder="Chave API do painel XUI.one" />
+          </div>
+          <div class="form-group full">
+            <label>URL da Lista M3U / M3U8</label>
+            <input id="source-m3u-url" class="input" maxlength="1000" placeholder="http://.../get.php?username=...&type=m3u_plus" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close="modal-source">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Fonte</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js";
+    import {
+      initializeFirestore,
+      collection,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      getDoc,
+      onSnapshot,
+      serverTimestamp,
+      query,
+      orderBy
+    } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
+
+    // Provisioned SuperPlay Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyC_Ra8DZKv85IN10maKbaX_NaE76IpRFbM",
+      authDomain: "gen-lang-client-0240992938.firebaseapp.com",
+      projectId: "gen-lang-client-0240992938",
+      storageBucket: "gen-lang-client-0240992938.firebasestorage.app",
+      messagingSenderId: "219440604521",
+      appId: "1:219440604521:web:superplayadmin"
+    };
+    const FIRESTORE_DATABASE_ID = "ai-studio-android-superpla-4ed20162-96c5-4eca-acc8-d399f13c7824";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = initializeFirestore(app, {}, FIRESTORE_DATABASE_ID);
+
+    const state = {
+      user: null,
+      profile: null,
+      sources: [],
+      clients: [],
+      resellers: [],
+      unsubs: []
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+    }
+
+    function randomCode(len = 8) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+      return Array.from({ length: len }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+    }
+
+    function makeDocId(prefix) {
+      return `${prefix}_${Date.now()}_${randomCode(6)}`;
+    }
+
+    function formatDate(epochMs) {
+      if (!epochMs || epochMs <= 0) return "Sem validade";
+      return new Date(epochMs).toLocaleDateString("pt-BR");
+    }
+
+    function openModal(id) { $(id).classList.add("open"); }
+    function closeModal(id) { $(id).classList.remove("open"); }
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.close));
+    });
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        ["clients", "resellers", "sources", "portal"].forEach((t) => {
+          $(`tab-${t}`).classList.toggle("hidden", t !== target);
+        });
+      });
+    });
+
+    // Auth
+    $("btn-google-login").addEventListener("click", async () => {
+      $("auth-error").classList.add("hidden");
+      try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        const el = $("auth-error");
+        el.classList.remove("hidden");
+        if (err.code === "auth/unauthorized-domain") {
+          el.textContent = `Domínio não autorizado no Firebase Auth (${window.location.hostname}). Adicione este domínio em Firebase Console > Authentication > Authorized domains ou hospede no Firebase Hosting.`;
+        } else {
+          el.textContent = `Falha no login: ${err.message}`;
+        }
+      }
+    });
+
+    $("btn-sign-out").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, async (user) => {
+      state.unsubs.forEach((u) => u());
+      state.unsubs = [];
+      state.user = user;
+
+      if (!user) {
+        $("auth-view").classList.remove("hidden");
+        $("app-view").classList.add("hidden");
+        return;
+      }
+
+      $("auth-view").classList.add("hidden");
+      $("app-view").classList.remove("hidden");
+      $("admin-email-label").textContent = user.email || user.displayName || user.uid;
+
+      await ensureUserProfile(user);
+      subscribeAll(user.uid);
+    });
+
+    async function ensureUserProfile(user) {
+      const ref = doc(db, "users", user.uid);
+      const snap = await getDoc(ref);
+      if (!snap.exists()) {
+        await setDoc(ref, {
+          userId: user.uid,
+          displayName: (user.displayName || "Admin SuperPlay").slice(0, 100),
+          email: (user.email || "").slice(0, 200),
+          role: "admin",
+          activeSourceId: "",
+          portalDownloadUrl: "",
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+      }
+    }
+
+    function subscribeAll(uid) {
+      state.unsubs.push(
+        onSnapshot(doc(db, "users", uid), (snap) => {
+          state.profile = snap.exists() ? snap.data() : null;
+          $("portal-url-input").value = state.profile?.portalDownloadUrl || "";
+          renderKpis();
+          renderSources();
+        }),
+        onSnapshot(query(collection(db, "users", uid, "sources"), orderBy("createdAt", "desc")), (snap) => {
+          state.sources = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderKpis();
+          renderSources();
+        }),
+        onSnapshot(query(collection(db, "users", uid, "clients"), orderBy("createdAt", "desc")), (snap) => {
+          state.clients = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderKpis();
+          renderClients();
+        }),
+        onSnapshot(query(collection(db, "users", uid, "resellers"), orderBy("createdAt", "desc")), (snap) => {
+          state.resellers = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderKpis();
+          renderResellers();
+          renderResellersDatalist();
+        })
+      );
+    }
+
+    function getActiveSource() {
+      const activeId = state.profile?.activeSourceId;
+      return state.sources.find((s) => s.id === activeId) || state.sources[0] || null;
+    }
+
+    function renderKpis() {
+      const activeClients = state.clients.filter((c) => c.status === "active").length;
+      $("kpi-active-clients").textContent = activeClients;
+      $("kpi-total-clients").textContent = `${state.clients.length} linhas cadastradas`;
+
+      const totalCredits = state.resellers.reduce((sum, r) => sum + (Number(r.credits) || 0), 0);
+      $("kpi-resellers").textContent = state.resellers.length;
+      $("kpi-credits").textContent = `${totalCredits} créditos somados`;
+
+      const activeSource = getActiveSource();
+      $("kpi-sources").textContent = state.sources.length;
+      $("kpi-active-source").textContent = activeSource ? `Padrão: ${activeSource.name}` : "Nenhum servidor padrão";
+
+      const channels = state.sources.reduce((s, x) => s + (Number(x.channelCount) || 0), 0);
+      const movies = state.sources.reduce((s, x) => s + (Number(x.movieCount) || 0), 0);
+      const series = state.sources.reduce((s, x) => s + (Number(x.seriesCount) || 0), 0);
+      $("kpi-catalog").textContent = channels + movies + series;
+      $("kpi-catalog-detail").textContent = `${channels} TV · ${movies} Filmes · ${series} Séries`;
+    }
+
+    function renderResellersDatalist() {
+      $("resellers-datalist").innerHTML = state.resellers
+        .map((r) => `<option value="${escapeHtml(r.fullName)} (${escapeHtml(r.username)})"></option>`)
+        .join("");
+    }
+
+    // ---- CLIENTS ----
+    $("client-search").addEventListener("input", renderClients);
+    $("client-status-filter").addEventListener("change", renderClients);
+
+    function renderClients() {
+      const q = $("client-search").value.trim().toLowerCase();
+      const statusFilter = $("client-status-filter").value;
+      const list = state.clients.filter((c) => {
+        const matchesStatus = statusFilter === "all" || c.status === statusFilter;
+        const hay = `${c.username} ${c.fullName} ${c.planName} ${c.resellerName} ${c.contact}`.toLowerCase();
+        return matchesStatus && (!q || hay.includes(q));
+      });
+
+      const container = $("clients-list");
+      if (!list.length) {
+        container.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Nenhum cliente encontrado. Clique em <strong>+ Novo Cliente</strong> para criar uma linha.</div>`;
+        return;
+      }
+
+      const activeSourceUrl = getActiveSource()?.serverUrl || "";
+      container.innerHTML = list.map((c) => {
+        const baseServer = (c.serverUrl || activeSourceUrl || "http://SEU-SERVIDOR:8080").replace(/\/+$/, "");
+        const m3uLink = `${baseServer}/get.php?username=${encodeURIComponent(c.username)}&password=${encodeURIComponent(c.password)}&type=m3u_plus&output=ts`;
+        const statusLabel = { active: "Ativo", trial: "Teste", blocked: "Bloqueado", expired: "Expirado" }[c.status] || c.status;
+        return `
+          <article class="panel-card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">${escapeHtml(c.fullName)}</div>
+                <div class="card-meta">${escapeHtml(c.planName)} · ${Number(c.maxConnections) || 1} tela(s) · Validade: <strong>${formatDate(c.expiresAtEpochMs)}</strong></div>
+              </div>
+              <span class="badge badge-${escapeHtml(c.status)}">${escapeHtml(statusLabel)}</span>
+            </div>
+            <div class="cred-box mono">
+              <div><strong>Usuário:</strong> ${escapeHtml(c.username)} &nbsp;|&nbsp; <strong>Senha:</strong> ${escapeHtml(c.password)}</div>
+              <div style="color: var(--muted); margin-top: 4px;"><strong>Servidor:</strong> ${escapeHtml(baseServer)}</div>
+              ${c.resellerName ? `<div style="color: var(--muted); margin-top: 2px;"><strong>Revenda:</strong> ${escapeHtml(c.resellerName)}</div>` : ""}
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-sm btn-primary" data-action="copy-app" data-id="${escapeHtml(c.id)}">Copiar Acesso App</button>
+              <button class="btn btn-sm" data-action="copy-m3u" data-m3u="${escapeHtml(m3uLink)}">Copiar M3U+</button>
+              <button class="btn btn-sm" data-action="renew-30" data-id="${escapeHtml(c.id)}">+30 dias</button>
+              <button class="btn btn-sm" data-action="toggle-block" data-id="${escapeHtml(c.id)}">${c.status === "blocked" ? "Desbloquear" : "Bloquear"}</button>
+              <button class="btn btn-sm" data-action="edit-client" data-id="${escapeHtml(c.id)}">Editar</button>
+              <button class="btn btn-sm btn-danger" data-action="delete-client" data-id="${escapeHtml(c.id)}">Excluir</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    $("btn-gen-pass").addEventListener("click", () => {
+      $("client-password").value = randomCode(8);
+    });
+
+    $("btn-new-client").addEventListener("click", () => {
+      $("modal-client-title").textContent = "Novo Cliente";
+      $("form-client").reset();
+      $("client-id").value = "";
+      $("client-password").value = randomCode(8);
+      $("client-plan").value = "Mensal Full HD";
+      $("client-connections").value = 1;
+      $("client-days").value = 30;
+      $("client-server-url").value = getActiveSource()?.serverUrl || "";
+      $("xui-push-wrapper").classList.remove("hidden");
+      openModal("modal-client");
+    });
+
+    $("clients-list").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-action]");
+      if (!btn || !state.user) return;
+      const uid = state.user.uid;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+      const c = state.clients.find((x) => x.id === id);
+
+      if (action === "copy-m3u") {
+        await navigator.clipboard.writeText(btn.dataset.m3u);
+        showToast("Link M3U+ copiado!");
+      } else if (action === "copy-app" && c) {
+        const srv = (c.serverUrl || getActiveSource()?.serverUrl || "").replace(/\/+$/, "");
+        const msg = `Acesso SuperPlay\nServidor: ${srv || "(informe o servidor)"}\nUsuário: ${c.username}\nSenha: ${c.password}\nValidade: ${formatDate(c.expiresAtEpochMs)}`;
+        await navigator.clipboard.writeText(msg);
+        showToast("Credenciais para o app copiadas!");
+      } else if (action === "renew-30" && c) {
+        const base = Math.max(Date.now(), Number(c.expiresAtEpochMs) || 0);
+        const nextExp = Math.trunc(base + 30 * 24 * 60 * 60 * 1000);
+        await updateDoc(doc(db, "users", uid, "clients", id), {
+          expiresAtEpochMs: nextExp,
+          status: "active",
+          updatedAt: serverTimestamp()
+        });
+        showToast(`Cliente ${c.username} renovado por +30 dias.`);
+      } else if (action === "toggle-block" && c) {
+        const nextStatus = c.status === "blocked" ? "active" : "blocked";
+        await updateDoc(doc(db, "users", uid, "clients", id), {
+          status: nextStatus,
+          updatedAt: serverTimestamp()
+        });
+        showToast(nextStatus === "blocked" ? "Cliente bloqueado." : "Cliente reativado.");
+      } else if (action === "edit-client" && c) {
+        $("modal-client-title").textContent = "Editar Cliente";
+        $("client-id").value = c.id;
+        $("client-username").value = c.username;
+        $("client-password").value = c.password;
+        $("client-fullname").value = c.fullName;
+        $("client-contact").value = c.contact || "";
+        $("client-plan").value = c.planName;
+        $("client-connections").value = Number(c.maxConnections) || 1;
+        $("client-status").value = c.status;
+        const remDays = Math.max(1, Math.ceil(((Number(c.expiresAtEpochMs) || Date.now()) - Date.now()) / 86400000));
+        $("client-days").value = remDays;
+        $("client-reseller-name").value = c.resellerName || "";
+        $("client-server-url").value = c.serverUrl || "";
+        $("client-bouquets").value = c.bouquets || "";
+        $("client-notes").value = c.notes || "";
+        $("xui-push-wrapper").classList.add("hidden");
+        openModal("modal-client");
+      } else if (action === "delete-client" && c) {
+        if (confirm(`Excluir o cliente ${c.username}?`)) {
+          await deleteDoc(doc(db, "users", uid, "clients", id));
+          showToast("Cliente excluído.");
+        }
+      }
+    });
+
+    $("form-client").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.user) return;
+      const uid = state.user.uid;
+      const existingId = $("client-id").value;
+      const username = $("client-username").value.trim();
+      const password = $("client-password").value.trim();
+      const fullName = $("client-fullname").value.trim();
+      const contact = $("client-contact").value.trim();
+      const planName = $("client-plan").value.trim();
+      const maxConnections = Math.min(50, Math.max(1, Math.trunc(Number($("client-connections").value) || 1)));
+      const status = $("client-status").value;
+      const days = Math.max(1, Math.trunc(Number($("client-days").value) || 30));
+      const resellerName = $("client-reseller-name").value.trim();
+      const serverUrl = $("client-server-url").value.trim();
+      const bouquets = $("client-bouquets").value.trim();
+      const notes = $("client-notes").value.trim();
+      const expiresAtEpochMs = Math.trunc(Date.now() + days * 24 * 60 * 60 * 1000);
+
+      let xuiLineId = existingId ? (state.clients.find((x) => x.id === existingId)?.xuiLineId || "") : "";
+
+      if (!existingId && $("client-push-xui").checked) {
+        const src = getActiveSource();
+        if (src && src.serverUrl && src.adminApiKey) {
+          try {
+            const base = src.serverUrl.replace(/\/+$/, "");
+            const apiUrl = `${base}/api.php?api_key=${encodeURIComponent(src.adminApiKey)}&action=create_line&username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&max_connections=${maxConnections}`;
+            const resp = await fetch(apiUrl);
+            const json = await resp.json();
+            if (json?.data?.id) xuiLineId = String(json.data.id);
+          } catch (err) {
+            showToast("Salvo no painel; XUI.one não respondeu via navegador (CORS/rede).");
+          }
+        }
+      }
+
+      if (existingId) {
+        await updateDoc(doc(db, "users", uid, "clients", existingId), {
+          username, password, fullName, contact, planName, maxConnections,
+          status, resellerName, serverUrl, bouquets, expiresAtEpochMs, xuiLineId, notes,
+          updatedAt: serverTimestamp()
+        });
+        showToast("Cliente atualizado.");
+      } else {
+        const newId = makeDocId("cli");
+        await setDoc(doc(db, "users", uid, "clients", newId), {
+          userId: uid,
+          username, password, fullName, contact, planName, maxConnections,
+          status, resellerId: "", resellerName, bouquets, serverUrl,
+          expiresAtEpochMs, xuiLineId, notes,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        showToast("Cliente criado!");
+      }
+      closeModal("modal-client");
+    });
+
+    // ---- RESELLERS ----
+    $("reseller-search").addEventListener("input", renderResellers);
+
+    function renderResellers() {
+      const q = $("reseller-search").value.trim().toLowerCase();
+      const list = state.resellers.filter((r) => {
+        const hay = `${r.username} ${r.fullName} ${r.contact} ${r.tier}`.toLowerCase();
+        return !q || hay.includes(q);
+      });
+
+      const container = $("resellers-list");
+      if (!list.length) {
+        container.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Nenhum revendedor cadastrado. Clique em <strong>+ Novo Revendedor</strong>.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((r) => {
+        const tierLabel = { master: "Master", subreseller: "Sub-revenda", partner: "Parceiro" }[r.tier] || r.tier;
+        const statusLabel = r.status === "active" ? "Ativo" : "Suspenso";
+        return `
+          <article class="panel-card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">${escapeHtml(r.fullName)}</div>
+                <div class="card-meta">@${escapeHtml(r.username)} · ${escapeHtml(tierLabel)} ${r.contact ? `· ${escapeHtml(r.contact)}` : ""}</div>
+              </div>
+              <span class="badge badge-${escapeHtml(r.status)}">${escapeHtml(statusLabel)}</span>
+            </div>
+            <div class="cred-box">
+              <strong style="color: var(--yellow); font-size: 1.05rem;">${Number(r.credits) || 0} créditos</strong>
+              <span style="color: var(--muted); margin-left: 10px;">Clientes ativos: ${Number(r.activeClientsCount) || 0}</span>
+              ${r.notes ? `<div style="color: var(--muted); margin-top: 4px;">${escapeHtml(r.notes)}</div>` : ""}
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-sm btn-primary" data-raction="add-credits" data-delta="10" data-id="${escapeHtml(r.id)}">+10 Créd.</button>
+              <button class="btn btn-sm" data-raction="add-credits" data-delta="50" data-id="${escapeHtml(r.id)}">+50 Créd.</button>
+              <button class="btn btn-sm" data-raction="add-credits" data-delta="-1" data-id="${escapeHtml(r.id)}">-1 Créd.</button>
+              <button class="btn btn-sm" data-raction="toggle-status" data-id="${escapeHtml(r.id)}">${r.status === "active" ? "Suspender" : "Reativar"}</button>
+              <button class="btn btn-sm" data-raction="edit" data-id="${escapeHtml(r.id)}">Editar</button>
+              <button class="btn btn-sm btn-danger" data-raction="delete" data-id="${escapeHtml(r.id)}">Excluir</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    $("btn-new-reseller").addEventListener("click", () => {
+      $("modal-reseller-title").textContent = "Novo Revendedor";
+      $("form-reseller").reset();
+      $("reseller-id").value = "";
+      $("reseller-credits").value = 10;
+      openModal("modal-reseller");
+    });
+
+    $("resellers-list").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-raction]");
+      if (!btn || !state.user) return;
+      const uid = state.user.uid;
+      const action = btn.dataset.raction;
+      const id = btn.dataset.id;
+      const r = state.resellers.find((x) => x.id === id);
+      if (!r) return;
+
+      if (action === "add-credits") {
+        const delta = Math.trunc(Number(btn.dataset.delta) || 0);
+        const nextCredits = Math.min(10000000, Math.max(0, Math.trunc((Number(r.credits) || 0) + delta)));
+        await updateDoc(doc(db, "users", uid, "resellers", id), {
+          credits: nextCredits,
+          updatedAt: serverTimestamp()
+        });
+        showToast(`Saldo de ${r.username}: ${nextCredits} créditos.`);
+      } else if (action === "toggle-status") {
+        const nextStatus = r.status === "active" ? "suspended" : "active";
+        await updateDoc(doc(db, "users", uid, "resellers", id), {
+          status: nextStatus,
+          updatedAt: serverTimestamp()
+        });
+        showToast(nextStatus === "active" ? "Revendedor reativado." : "Revendedor suspenso.");
+      } else if (action === "edit") {
+        $("modal-reseller-title").textContent = "Editar Revendedor";
+        $("reseller-id").value = r.id;
+        $("reseller-username").value = r.username;
+        $("reseller-fullname").value = r.fullName;
+        $("reseller-contact").value = r.contact || "";
+        $("reseller-credits").value = Number(r.credits) || 0;
+        $("reseller-tier").value = r.tier;
+        $("reseller-status").value = r.status;
+        $("reseller-notes").value = r.notes || "";
+        openModal("modal-reseller");
+      } else if (action === "delete") {
+        if (confirm(`Excluir revendedor ${r.username}?`)) {
+          await deleteDoc(doc(db, "users", uid, "resellers", id));
+          showToast("Revendedor excluído.");
+        }
+      }
+    });
+
+    $("form-reseller").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.user) return;
+      const uid = state.user.uid;
+      const existingId = $("reseller-id").value;
+      const username = $("reseller-username").value.trim();
+      const fullName = $("reseller-fullname").value.trim();
+      const contact = $("reseller-contact").value.trim();
+      const credits = Math.min(10000000, Math.max(0, Math.trunc(Number($("reseller-credits").value) || 0)));
+      const tier = $("reseller-tier").value;
+      const status = $("reseller-status").value;
+      const notes = $("reseller-notes").value.trim();
+
+      if (existingId) {
+        await updateDoc(doc(db, "users", uid, "resellers", existingId), {
+          username, fullName, contact, credits, tier, status, notes,
+          updatedAt: serverTimestamp()
+        });
+        showToast("Revendedor atualizado.");
+      } else {
+        const newId = makeDocId("res");
+        await setDoc(doc(db, "users", uid, "resellers", newId), {
+          userId: uid,
+          username, fullName, contact, credits,
+          activeClientsCount: 0,
+          tier, status, xuiMemberId: "", notes,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        showToast("Revendedor cadastrado!");
+      }
+      closeModal("modal-reseller");
+    });
+
+    // ---- SOURCES (XUI.one / M3U) ----
+    function renderSources() {
+      const container = $("sources-list");
+      if (!state.sources.length) {
+        container.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Nenhuma fonte XUI.one ou M3U cadastrada. Clique em <strong>+ Nova Fonte / XUI.one</strong>.</div>`;
+        return;
+      }
+
+      const activeId = state.profile?.activeSourceId || "";
+      container.innerHTML = state.sources.map((s) => {
+        const isDefault = s.id === activeId;
+        const typeLabel = { xui_one: "XUI.one / Xtream", m3u_url: "M3U URL", m3u_text: "M3U Manual" }[s.sourceType] || s.sourceType;
+        return `
+          <article class="panel-card" style="${isDefault ? "border-color: var(--yellow);" : ""}">
+            <div class="card-header">
+              <div>
+                <div class="card-title">${escapeHtml(s.name)} ${isDefault ? '<span class="badge badge-pending" style="margin-left:6px;">Padrão</span>' : ""}</div>
+                <div class="card-meta">${escapeHtml(typeLabel)}</div>
+              </div>
+              <span class="badge badge-${escapeHtml(s.status)}">${escapeHtml(s.status)}</span>
+            </div>
+            <div class="cred-box mono">
+              <div><strong>Servidor:</strong> ${escapeHtml(s.serverUrl || s.m3uUrl || "—")}</div>
+              <div style="color: var(--muted); margin-top: 4px;">
+                Canais: ${Number(s.channelCount) || 0} · Filmes: ${Number(s.movieCount) || 0} · Séries: ${Number(s.seriesCount) || 0}
+              </div>
+              ${s.adminApiKey ? `<div style="color: var(--yellow); margin-top: 4px;">Admin API Key configurada</div>` : ""}
+            </div>
+            <div class="card-actions">
+              ${!isDefault ? `<button class="btn btn-sm btn-primary" data-saction="set-default" data-id="${escapeHtml(s.id)}">Definir Padrão</button>` : ""}
+              ${s.sourceType === "xui_one" ? `<button class="btn btn-sm" data-saction="sync-xui" data-id="${escapeHtml(s.id)}">Sincronizar XUI.one</button>` : ""}
+              <button class="btn btn-sm" data-saction="edit" data-id="${escapeHtml(s.id)}">Editar</button>
+              <button class="btn btn-sm btn-danger" data-saction="delete" data-id="${escapeHtml(s.id)}">Excluir</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    $("btn-new-source").addEventListener("click", () => {
+      $("modal-source-title").textContent = "Nova Fonte XUI.one / M3U";
+      $("form-source").reset();
+      $("source-id").value = "";
+      openModal("modal-source");
+    });
+
+    $("sources-list").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-saction]");
+      if (!btn || !state.user) return;
+      const uid = state.user.uid;
+      const action = btn.dataset.saction;
+      const id = btn.dataset.id;
+      const s = state.sources.find((x) => x.id === id);
+      if (!s) return;
+
+      if (action === "set-default") {
+        await updateDoc(doc(db, "users", uid), {
+          activeSourceId: id,
+          updatedAt: serverTimestamp()
+        });
+        showToast(`${s.name} definido como servidor padrão.`);
+      } else if (action === "sync-xui") {
+        await syncXuiSource(uid, s);
+      } else if (action === "edit") {
+        $("modal-source-title").textContent = "Editar Fonte";
+        $("source-id").value = s.id;
+        $("source-name").value = s.name;
+        $("source-type").value = s.sourceType;
+        $("source-server-url").value = s.serverUrl || "";
+        $("source-username").value = s.username || "";
+        $("source-password").value = s.password || "";
+        $("source-apikey").value = s.adminApiKey || "";
+        $("source-m3u-url").value = s.m3uUrl || "";
+        openModal("modal-source");
+      } else if (action === "delete") {
+        if (confirm(`Excluir a fonte ${s.name}?`)) {
+          await deleteDoc(doc(db, "users", uid, "sources", id));
+          showToast("Fonte excluída.");
+        }
+      }
+    });
+
+    async function syncXuiSource(uid, s) {
+      const base = (s.serverUrl || "").replace(/\/+$/, "");
+      if (!base) {
+        showToast("Informe a URL do servidor XUI.one.");
+        return;
+      }
+      showToast("Consultando servidor XUI.one...");
+      let channels = Number(s.channelCount) || 0;
+      let movies = Number(s.movieCount) || 0;
+      let series = Number(s.seriesCount) || 0;
+      let newStatus = "offline";
+
+      try {
+        if (s.username && s.password) {
+          const authUrl = `${base}/player_api.php?username=${encodeURIComponent(s.username)}&password=${encodeURIComponent(s.password)}`;
+          const [liveR, vodR, serR] = await Promise.all([
+            fetch(`${authUrl}&action=get_live_streams`),
+            fetch(`${authUrl}&action=get_vod_streams`),
+            fetch(`${authUrl}&action=get_series`)
+          ]);
+          if (liveR.ok) channels = (await liveR.json())?.length ?? channels;
+          if (vodR.ok) movies = (await vodR.json())?.length ?? movies;
+          if (serR.ok) series = (await serR.json())?.length ?? series;
+          newStatus = "active";
+        }
+        if (s.adminApiKey) {
+          const linesR = await fetch(`${base}/api.php?api_key=${encodeURIComponent(s.adminApiKey)}&action=get_lines`);
+          if (linesR.ok) newStatus = "active";
+        }
+        await updateDoc(doc(db, "users", uid, "sources", s.id), {
+          channelCount: Math.trunc(channels),
+          movieCount: Math.trunc(movies),
+          seriesCount: Math.trunc(series),
+          status: newStatus,
+          updatedAt: serverTimestamp()
+        });
+        showToast("Catálogo XUI.one sincronizado!");
+      } catch (err) {
+        showToast("Não foi possível consultar o XUI.one pelo navegador (verifique HTTPS/CORS do painel).");
+      }
+    }
+
+    $("form-source").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.user) return;
+      const uid = state.user.uid;
+      const existingId = $("source-id").value;
+      const name = $("source-name").value.trim();
+      const sourceType = $("source-type").value;
+      const serverUrl = $("source-server-url").value.trim();
+      const username = $("source-username").value.trim();
+      const password = $("source-password").value.trim();
+      const adminApiKey = $("source-apikey").value.trim();
+      const m3uUrl = $("source-m3u-url").value.trim();
+
+      if (existingId) {
+        await updateDoc(doc(db, "users", uid, "sources", existingId), {
+          name, sourceType, serverUrl, username, password, adminApiKey, m3uUrl,
+          updatedAt: serverTimestamp()
+        });
+        showToast("Fonte atualizada.");
+      } else {
+        const newId = makeDocId("src");
+        await setDoc(doc(db, "users", uid, "sources", newId), {
+          userId: uid,
+          name, sourceType, serverUrl, username, password, adminApiKey, m3uUrl,
+          status: "active",
+          channelCount: 0,
+          movieCount: 0,
+          seriesCount: 0,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        if (!state.profile?.activeSourceId) {
+          await updateDoc(doc(db, "users", uid), {
+            activeSourceId: newId,
+            updatedAt: serverTimestamp()
+          });
+        }
+        showToast("Fonte adicionada!");
+      }
+      closeModal("modal-source");
+    });
+
+    // ---- PORTAL APK ----
+    $("btn-save-portal").addEventListener("click", async () => {
+      if (!state.user) return;
+      const url = $("portal-url-input").value.trim().slice(0, 500);
+      await updateDoc(doc(db, "users", state.user.uid), {
+        portalDownloadUrl: url,
+        updatedAt: serverTimestamp()
+      });
+      showToast("Link de download do APK salvo!");
+    });
+
+    $("btn-copy-portal").addEventListener("click", async () => {
+      const url = $("portal-url-input").value.trim();
+      if (!url) return showToast("Informe a URL do APK primeiro.");
+      await navigator.clipboard.writeText(url);
+      showToast("Link do APK copiado!");
+    });
+  </script>
+</body>
+</html>

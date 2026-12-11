@@ -1,0 +1,205 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+             data.email is string && data.email.size() <= 200 &&
+             data.role is string && data.role in ['admin', 'reseller', 'client'] &&
+             data.activeSourceId is string && data.activeSourceId.size() <= 128 &&
+             data.portalDownloadUrl is string && data.portalDownloadUrl.size() <= 500 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMediaSource(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.sourceType is string && data.sourceType in ['xui_one', 'm3u_url', 'm3u_text'] &&
+             data.serverUrl is string && data.serverUrl.size() <= 500 &&
+             data.username is string && data.username.size() <= 120 &&
+             data.password is string && data.password.size() <= 120 &&
+             data.adminApiKey is string && data.adminApiKey.size() <= 256 &&
+             data.m3uUrl is string && data.m3uUrl.size() <= 1000 &&
+             data.status is string && data.status in ['active', 'offline', 'pending'] &&
+             data.channelCount is int && data.channelCount >= 0 && data.channelCount <= 1000000 &&
+             data.movieCount is int && data.movieCount >= 0 && data.movieCount <= 1000000 &&
+             data.seriesCount is int && data.seriesCount >= 0 && data.seriesCount <= 1000000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidClientLine(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.username is string && data.username.size() >= 2 && data.username.size() <= 64 &&
+             data.password is string && data.password.size() >= 2 && data.password.size() <= 64 &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100 &&
+             data.contact is string && data.contact.size() <= 120 &&
+             data.planName is string && data.planName.size() >= 1 && data.planName.size() <= 60 &&
+             data.maxConnections is int && data.maxConnections >= 1 && data.maxConnections <= 50 &&
+             data.status is string && data.status in ['active', 'expired', 'blocked', 'trial'] &&
+             data.resellerId is string && data.resellerId.size() <= 128 &&
+             data.resellerName is string && data.resellerName.size() <= 100 &&
+             data.bouquets is string && data.bouquets.size() <= 500 &&
+             data.serverUrl is string && data.serverUrl.size() <= 500 &&
+             data.expiresAtEpochMs is int && data.expiresAtEpochMs >= 0 &&
+             data.xuiLineId is string && data.xuiLineId.size() <= 64 &&
+             data.notes is string && data.notes.size() <= 500 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidResellerAccount(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.username is string && data.username.size() >= 2 && data.username.size() <= 64 &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100 &&
+             data.contact is string && data.contact.size() <= 120 &&
+             data.credits is int && data.credits >= 0 && data.credits <= 10000000 &&
+             data.activeClientsCount is int && data.activeClientsCount >= 0 && data.activeClientsCount <= 1000000 &&
+             data.tier is string && data.tier in ['master', 'subreseller', 'partner'] &&
+             data.status is string && data.status in ['active', 'suspended'] &&
+             data.xuiMemberId is string && data.xuiMemberId.size() <= 64 &&
+             data.notes is string && data.notes.size() <= 500 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidFavoriteMedia(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.streamId is string && data.streamId.size() >= 1 && data.streamId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.mediaType is string && data.mediaType in ['live', 'movie', 'series'] &&
+             data.streamUrl is string && data.streamUrl.size() >= 1 && data.streamUrl.size() <= 1000 &&
+             data.posterUrl is string && data.posterUrl.size() <= 1000 &&
+             data.category is string && data.category.size() <= 100 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get, list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'email', 'role', 'activeSourceId', 'portalDownloadUrl', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'role', 'activeSourceId', 'portalDownloadUrl', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'role', 'activeSourceId', 'portalDownloadUrl', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /sources/{sourceId} {
+        allow get: if isOwner(userId) && isValidId(sourceId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(sourceId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'sourceType', 'serverUrl', 'username', 'password', 'adminApiKey', 'm3uUrl', 'status', 'channelCount', 'movieCount', 'seriesCount', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'sourceType', 'serverUrl', 'username', 'password', 'adminApiKey', 'm3uUrl', 'status', 'channelCount', 'movieCount', 'seriesCount', 'createdAt', 'updatedAt']) &&
+                         isValidMediaSource(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(sourceId) &&
+                         isValidMediaSource(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'sourceType', 'serverUrl', 'username', 'password', 'adminApiKey', 'm3uUrl', 'status', 'channelCount', 'movieCount', 'seriesCount', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(sourceId);
+      }
+
+      match /clients/{clientId} {
+        allow get: if isOwner(userId) && isValidId(clientId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(clientId) &&
+                         incoming().keys().hasAll(['userId', 'username', 'password', 'fullName', 'contact', 'planName', 'maxConnections', 'status', 'resellerId', 'resellerName', 'bouquets', 'serverUrl', 'expiresAtEpochMs', 'xuiLineId', 'notes', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'username', 'password', 'fullName', 'contact', 'planName', 'maxConnections', 'status', 'resellerId', 'resellerName', 'bouquets', 'serverUrl', 'expiresAtEpochMs', 'xuiLineId', 'notes', 'createdAt', 'updatedAt']) &&
+                         isValidClientLine(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(clientId) &&
+                         isValidClientLine(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['username', 'password', 'fullName', 'contact', 'planName', 'maxConnections', 'status', 'resellerId', 'resellerName', 'bouquets', 'serverUrl', 'expiresAtEpochMs', 'xuiLineId', 'notes', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(clientId);
+      }
+
+      match /resellers/{resellerId} {
+        allow get: if isOwner(userId) && isValidId(resellerId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(resellerId) &&
+                         incoming().keys().hasAll(['userId', 'username', 'fullName', 'contact', 'credits', 'activeClientsCount', 'tier', 'status', 'xuiMemberId', 'notes', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'username', 'fullName', 'contact', 'credits', 'activeClientsCount', 'tier', 'status', 'xuiMemberId', 'notes', 'createdAt', 'updatedAt']) &&
+                         isValidResellerAccount(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(resellerId) &&
+                         isValidResellerAccount(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['username', 'fullName', 'contact', 'credits', 'activeClientsCount', 'tier', 'status', 'xuiMemberId', 'notes', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(resellerId);
+      }
+
+      match /favorites/{favoriteId} {
+        allow get: if isOwner(userId) && isValidId(favoriteId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(favoriteId) &&
+                         incoming().keys().hasAll(['userId', 'streamId', 'title', 'mediaType', 'streamUrl', 'posterUrl', 'category', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'streamId', 'title', 'mediaType', 'streamUrl', 'posterUrl', 'category', 'createdAt', 'updatedAt']) &&
+                         isValidFavoriteMedia(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(favoriteId) &&
+                         isValidFavoriteMedia(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'streamUrl', 'posterUrl', 'category', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(favoriteId);
+      }
+    }
+  }
+}

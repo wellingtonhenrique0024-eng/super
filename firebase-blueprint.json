@@ -1,0 +1,126 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Perfil e configurações globais do workspace SuperPlay do usuário autenticado.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "reseller", "client"] },
+        "activeSourceId": { "type": "string" },
+        "portalDownloadUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "displayName", "email", "role", "activeSourceId", "portalDownloadUrl", "createdAt", "updatedAt"]
+    },
+    "MediaSource": {
+      "title": "MediaSource",
+      "description": "Fonte de conteúdo compatível com servidor XUI.one / Xtream Codes ou lista M3U/M3U8.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "sourceType": { "type": "string", "enum": ["xui_one", "m3u_url", "m3u_text"] },
+        "serverUrl": { "type": "string" },
+        "username": { "type": "string" },
+        "password": { "type": "string" },
+        "adminApiKey": { "type": "string" },
+        "m3uUrl": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "offline", "pending"] },
+        "channelCount": { "type": "integer" },
+        "movieCount": { "type": "integer" },
+        "seriesCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "name", "sourceType", "serverUrl", "username", "password", "adminApiKey", "m3uUrl", "status", "channelCount", "movieCount", "seriesCount", "createdAt", "updatedAt"]
+    },
+    "ClientLine": {
+      "title": "ClientLine",
+      "description": "Linha de cliente compatível com XUI.one com controle de validade, telas, pacotes e revendedor.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "password": { "type": "string" },
+        "fullName": { "type": "string" },
+        "contact": { "type": "string" },
+        "planName": { "type": "string" },
+        "maxConnections": { "type": "integer" },
+        "status": { "type": "string", "enum": ["active", "expired", "blocked", "trial"] },
+        "resellerId": { "type": "string" },
+        "resellerName": { "type": "string" },
+        "bouquets": { "type": "string" },
+        "serverUrl": { "type": "string" },
+        "expiresAtEpochMs": { "type": "integer" },
+        "xuiLineId": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "username", "password", "fullName", "contact", "planName", "maxConnections", "status", "resellerId", "resellerName", "bouquets", "serverUrl", "expiresAtEpochMs", "xuiLineId", "notes", "createdAt", "updatedAt"]
+    },
+    "ResellerAccount": {
+      "title": "ResellerAccount",
+      "description": "Conta de revendedor ou sub-revendedor compatível com XUI.one com saldo de créditos.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "fullName": { "type": "string" },
+        "contact": { "type": "string" },
+        "credits": { "type": "integer" },
+        "activeClientsCount": { "type": "integer" },
+        "tier": { "type": "string", "enum": ["master", "subreseller", "partner"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "xuiMemberId": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "username", "fullName", "contact", "credits", "activeClientsCount", "tier", "status", "xuiMemberId", "notes", "createdAt", "updatedAt"]
+    },
+    "FavoriteMedia": {
+      "title": "FavoriteMedia",
+      "description": "Canal, filme ou série favoritado pelo usuário sincronizado entre dispositivos.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "streamId": { "type": "string" },
+        "title": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["live", "movie", "series"] },
+        "streamUrl": { "type": "string" },
+        "posterUrl": { "type": "string" },
+        "category": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "streamId", "title", "mediaType", "streamUrl", "posterUrl", "category", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Perfil e configurações do workspace do usuário autenticado."
+    },
+    "/users/{userId}/sources/{sourceId}": {
+      "schema": { "$ref": "#/entities/MediaSource" },
+      "description": "Servidores XUI.one e listas M3U configuradas pelo usuário."
+    },
+    "/users/{userId}/clients/{clientId}": {
+      "schema": { "$ref": "#/entities/ClientLine" },
+      "description": "Clientes gerenciados no painel administrativo compatível com XUI.one."
+    },
+    "/users/{userId}/resellers/{resellerId}": {
+      "schema": { "$ref": "#/entities/ResellerAccount" },
+      "description": "Revendedores e saldo de créditos gerenciados no painel administrativo."
+    },
+    "/users/{userId}/favorites/{favoriteId}": {
+      "schema": { "$ref": "#/entities/FavoriteMedia" },
+      "description": "Favoritos de TV ao vivo, filmes e séries sincronizados."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "SuperPlay",
+  "description": "App de TV, filmes e séries compatível com XUI.one e listas M3U, com painel administrativo de clientes e revendedores para celular, Android TV e computador.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

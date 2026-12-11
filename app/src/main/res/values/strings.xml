@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">SuperPlay</string>
+    <string name="app_tagline">TV ao Vivo, Filmes e Séries com Painel XUI.one</string>
+    <string name="nav_home">Início</string>
+    <string name="nav_live_tv">TV ao Vivo</string>
+    <string name="nav_movies">Filmes</string>
+    <string name="nav_series">Séries</string>
+    <string name="nav_account">Minha Conta</string>
+    <string name="auth_title">Bem-vindo ao SuperPlay</string>
+    <string name="auth_subtitle">Sincronize suas listas M3U, servidores XUI.one, clientes, revendedores e favoritos entre Celular, Android TV e Computador.</string>
+    <string name="auth_google_button">Entrar com Google</string>
+    <string name="error_generic">Ocorreu um erro inesperado</string>
+    <string name="action_retry">Tentar novamente</string>
+    <string name="action_save">Salvar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_delete">Excluir</string>
+    <string name="action_copy">Copiar</string>
+    <string name="action_share">Compartilhar</string>
+    <string name="action_play">Assistir agora</string>
+</resources>
